@@ -37,6 +37,14 @@ def extraer(pdf):
         pt = re.search(r"Valor:\s*([\d.]+)\s*puntos", bloque)
         if pt:
             ind["puntos"] = float(pt.group(1))
+        if True:
+            # Formato 2027 v2: los puntos aparecen bajo el semáforo; el de Verde es el valor total y prevalece
+            sem = re.search(r"^(.*\bVerde\b.*\bRojo\b.*)\n(?:.*\n){0,3}?(.*\bpuntos\b.*)$", bloque, re.M)
+            if sem:
+                colores = re.findall(r"Morado|Verde|Amarillo|Rojo", sem.group(1))
+                valores = re.split(r"\s{3,}", sem.group(2).strip())
+                if "Verde" in colores and len(valores) == len(colores):
+                    ind["puntos"] = float(re.match(r"[\d.]+", valores[colores.index("Verde")]).group())
         basal = re.search(r"Periodo:\s*\n\s*(?:\d\)\s+)?([\d,]+)\s+2027", bloque)
         if basal:
             ind["basal"] = numero(basal.group(1))
@@ -56,6 +64,14 @@ if __name__ == "__main__":
     salida.mkdir(exist_ok=True)
     for ruta in sys.argv[1:]:
         d = extraer(ruta)
+        previo = salida / f"{d['clave']}.json"
+        if previo.exists():
+            # Si una ficha no trae sus puntos, se conserva el valor de la versión anterior
+            ant = json.loads(previo.read_text(encoding="utf-8"))["indicadores"]
+            for i, ind in d["indicadores"].items():
+                if ind["puntos"] is None and ant.get(i, {}).get("puntos") is not None:
+                    ind["puntos"] = ant[i]["puntos"]
+                    print(f"{d['ooad']} {i}: la ficha no trae puntos; se conserva {ind['puntos']}")
         (salida / f"{d['clave']}.json").write_text(
             json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
         total = sum(1 for v in d["indicadores"].values())
