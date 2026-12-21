@@ -18,7 +18,7 @@
 --guinda-t:light-dark(#9B2247,#e08aa6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:var(--fijo,72px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums;font:16px/1.55 "Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 a{color:var(--enlace)}
 button,input{font:inherit;color:inherit}
@@ -238,11 +238,12 @@ main{padding:34px 0 60px}
 .sem span{grid-column:2;color:var(--tenue)}
 
 /* Metodología (texto del boletín) */
-.indice{display:flex;flex-wrap:wrap;gap:2px 0;margin:-6px 0 26px;padding-bottom:4px;border-bottom:1px solid var(--linea)}
+.indice{display:flex;flex-wrap:wrap;gap:2px 0;margin:-6px 0 26px;padding:4px 0;border-bottom:1px solid var(--linea);position:sticky;top:var(--menu-h,51px);z-index:25;background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.18)}
 @media(max-width:700px){.indice{flex-wrap:nowrap}}
 .bol .scroll{margin-bottom:16px}
 .indice a{flex:none;padding:10px 9px;min-height:44px;color:var(--ink);text-decoration:none;font-size:14.5px;border-radius:6px}
 .indice a:hover{background:var(--suave);color:var(--guinda-t)}
+.indice a[aria-current="true"]{background:var(--suave);color:var(--guinda-t);font-weight:600;box-shadow:inset 0 -2px 0 var(--guinda)}
 .bol{max-width:980px}
 .bol section{padding:8px 0 30px;border-bottom:1px solid var(--linea);margin-bottom:28px}
 .bol section:last-child{border-bottom:0}
@@ -729,6 +730,7 @@ function verFichas(){
 /* Vista: metodología */
 function verMetodologia(){
  vista.replaceChildren(document.getElementById('tpl-met').content.cloneNode(true));
+ requestAnimationFrame(medirFijo);
 }
 
 /* Acceso: cada OOAD está cifrado con su contraseña (ver scripts/cifrar.py) */
@@ -834,6 +836,24 @@ document.addEventListener('mouseover',e=>{ const c=e.target.closest('.spark .col
  const w=dato.offsetWidth/2; dato.style.left=Math.min(Math.max(r.left+r.width/2,w+8),innerWidth-w-8)+'px'; dato.style.top=sp.top+'px'; });
 addEventListener('scroll',()=>{ dato.hidden=true; },{passive:true});
 addEventListener('hashchange',()=>{ ruta(); if(!location.hash.startsWith('#m-')){ window.scrollTo(0,0); vista.focus({preventScroll:true}); } });
+/* Índice fijo de Metodología: altura de las barras fijas y sección activa */
+function medirFijo(){
+ const m=document.querySelector('.menu'), ind=vista.querySelector('.indice');
+ const hm=m?m.offsetHeight:0; document.documentElement.style.setProperty('--menu-h',hm+'px');
+ document.documentElement.style.setProperty('--fijo',(hm+(ind?ind.offsetHeight:0)+14)+'px');
+ marcarIndice();
+}
+function marcarIndice(){
+ const ind=vista.querySelector('.indice'); if(!ind) return;
+ const lim=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fijo'))||72;
+ let act=null;
+ ind.querySelectorAll('a').forEach(a=>{ const sec=document.getElementById(a.getAttribute('href').slice(1)); if(sec && sec.getBoundingClientRect().top<=lim+8) act=a; });
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4) act=ind.querySelector('a:last-child');
+ ind.querySelectorAll('a').forEach(a=>{ if(a===act) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
+ if(act && ind.scrollWidth>ind.clientWidth){ const x=act.offsetLeft-ind.clientWidth/2+act.offsetWidth/2; ind.scrollLeft=Math.max(0,x); }
+}
+addEventListener('scroll',marcarIndice,{passive:true});
+addEventListener('resize',medirFijo);
 vista.addEventListener('click',e=>{ const a=e.target.closest('.indice a'); if(!a) return; e.preventDefault(); document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); });
 
 /* Interacción en la vista de OOAD */
