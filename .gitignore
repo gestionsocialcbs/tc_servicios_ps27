@@ -1,0 +1,6 @@
+fichas/*.pdf
+__pycache__/
+/*.png
+# Datos sin cifrar y credenciales: nunca se suben
+datos/
+privado/
