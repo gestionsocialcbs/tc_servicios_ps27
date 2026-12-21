@@ -144,27 +144,9 @@ main{padding:34px 0 60px}
 .bloque h3 small{font-weight:600;color:var(--guinda-t);font-size:15px;margin-right:10px}
 .bloque .pts{font-weight:600;color:var(--oro-t)}
 .sem-bq{background:var(--suave);border-radius:10px;padding:16px 18px 6px;margin:16px 0 8px}
-.sem-bq h5{font-size:14px;font-weight:600;margin:18px 0 6px}
-.pts-sem{background:var(--bg);border-radius:8px;font-size:14px}
-.pts-sem th{white-space:nowrap}
-.pts-sem th .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
-.pts-sem td{white-space:nowrap}
-.pts-sem td:first-child{white-space:normal;min-width:150px}
-.pts-sem td small{display:block;color:var(--tenue);font-size:12.5px}
-.pts-sem td.pend{color:var(--tenue);font-style:italic}
-.pts-sem td .sw{display:none}
 @media(max-width:600px){
- .pts-sem,.pts-sem tbody,.pts-sem tr,.pts-sem td{display:block}
- .pts-sem thead{display:none}
- .pts-sem tr{padding:10px 12px;border-bottom:1px solid var(--linea)}
- .pts-sem td{border:0;padding:3px 0;display:flex;align-items:center}
- .pts-sem td:first-child{display:block;padding-bottom:6px}
- .pts-sem tr td{border-bottom:0!important}
- .pts-sem td.pend::before{font-style:normal}
- .pts-sem td[data-l]::before{content:attr(data-l);width:84px;flex:none;color:var(--tenue);font-size:13px}
- .pts-sem td .sw{display:inline-block;width:10px;height:10px;margin-right:8px;order:-1}
-}
-.pts-nota{font-size:13px;color:var(--tenue);margin:8px 0 10px}
+         }
+.pts-nota{font-size:13px;color:var(--tenue);margin:10px 0 10px}
 .sem-bq h4{font-size:15px;font-weight:600;margin:0 0 12px}
 .bloque .nota{color:var(--tenue);font-size:15px;margin:10px 0 0;max-width:80ch}
 .area{font-size:14px;font-weight:600;color:var(--tenue);margin:18px 0 0}
@@ -253,10 +235,13 @@ main{padding:34px 0 60px}
 .escala .marcas span{position:absolute;transform:translateX(-50%);top:2px;white-space:nowrap}
 .escala .marcas span.abajo{top:19px}
 .sem{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin-top:12px}
-.sem div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 10px;font-size:14px}
+.sem div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 10px;font-size:14px;align-content:start}
 .sem i{width:14px;height:14px;border-radius:3px;margin-top:3px}
 .sem b{font-weight:600}
 .sem span{grid-column:2;color:var(--tenue)}
+.sem .etq{grid-column:2;display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin:4px 0 0}
+.sem .etq em{font-style:normal;font-size:13px;line-height:1.3;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--linea);color:var(--ink)}
+.sem .etq b{font-weight:700;color:var(--acento)}
 
 /* Metodología (texto del boletín) */
 .indice{display:flex;flex-wrap:wrap;gap:2px 0;margin:-6px 0 26px;padding:4px 0;border-bottom:1px solid var(--linea);position:sticky;top:var(--menu-h,51px);z-index:25;background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.18)}
@@ -587,30 +572,34 @@ const ptsDe = (d,c) => d.indicadores[c.id]?.puntos ?? c.pts;
 
 let filtroBloque = 0, filtroTexto = '';
 
-function escala(tipo){
+function escala(tipo,et){
  const s = SEMAFOROS[tipo], w = v => (v-s.min)/(s.max-s.min)*100;
  return `<div class="escala" aria-hidden="true"><div class="seg">${s.seg.map(([a,b,c])=>`<i style="width:${w(b)-w(a)}%;background:var(--s-${c})"></i>`).join('')}</div>
  <div class="marcas">${s.marcas.map((m,j)=>`<span class="${j%2?'abajo':''}" style="left:${w(m)}%">${m}%</span>`).join('')}</div></div>
- <div class="sem">${s.filas.map(([c,r,p])=>`<div><i style="background:var(--s-${c})"></i><b>${NSEM[c]} · ${r}</b><span>${p}</span></div>`).join('')}</div>`;
+ <div class="sem">${s.filas.map(([c,r,p])=>`<div><i style="background:var(--s-${c})"></i><b>${NSEM[c]} · ${r}</b><span>${p}</span>${et&&et[c]?`<p class="etq">${et[c].map(x=>`<em>${x}</em>`).join('')}</p>`:''}</div>`).join('')}</div>`;
 }
 
+function etiquetasSem(sem, grupos){
+ const s = SEMAFOROS[sem], [a1,a2] = s.seg.find(x=>x[2]==='amarillo');
+ const n = g => grupos.length>1 || g.nombre ? `${esc(g.nombre)}: ` : '';
+ const et = {
+  verde: grupos.map(g=>`${n(g)}<b>${pts(g.p)}</b> puntos`),
+  amarillo: grupos.map(g=>`${n(g)}<b>${(g.p*a1/100).toFixed(2)} a ${(g.p*a2/100).toFixed(2)}</b> puntos`)
+ };
+ if(s.seg.some(x=>x[2]==='morado')) et.morado = ['Puntos pendientes de definir'];
+ return et;
+}
 function semBloque(b,d){
- const s = SEMAFOROS[b.sem], [a1,a2] = s.seg.find(x=>x[2]==='amarillo'), morado = s.seg.some(x=>x[2]==='morado');
- const dos = v => v.toFixed(2);
  const grupos = [];
  indicadoresDe(d).filter(c=>c.bloque===b.n).forEach(c=>{
   const p = ptsDe(d,c);
-  const nombre = b.n===1 ? (c.unidad==='asistencias'?'Asistencias':'Inscripciones') : (c.nombre.match(/\(([^)]+)\)\s*$/)?.[1] || b.nombre);
-  const g = grupos.find(x=>x.nombre===nombre && x.p===p);
-  if(g) g.ids.push(c.id); else grupos.push({nombre, p, ids:[c.id]});
+  const nombre = b.n===1 ? (c.unidad==='asistencias'?'Asistencias':'Inscripciones') : (c.nombre.match(/\(([^)]+)\)\s*$/)?.[1] || '');
+  const g = grupos.find(x=>x.p===p && (b.n!==1 || x.nombres[0]===nombre));
+  if(g){ if(nombre && !g.nombres.includes(nombre)) g.nombres.push(nombre); } else grupos.push({p, nombres: nombre?[nombre]:[]});
  });
- const th = (c,t) => `<th><span class="sw" style="background:var(--s-${c})"></span>${t}</th>`;
- const filas = grupos.map(g=>`<tr><td><b>${esc(g.nombre)}</b><small>${g.ids.length>1?'Indicadores ':'Indicador '}${g.ids.join(', ')}</small></td>
-  <td data-l="Verde"><i class="sw" style="background:var(--s-verde)"></i>${pts(g.p)}</td><td data-l="Amarillo"><i class="sw" style="background:var(--s-amarillo)"></i>${dos(g.p*a1/100)} a ${dos(g.p*a2/100)}</td>${morado?'<td data-l="Morado" class="pend"><i class="sw" style="background:var(--s-morado)"></i>Pendiente</td>':''}<td data-l="Rojo"><i class="sw" style="background:var(--s-rojo)"></i>0</td></tr>`).join('');
- return `<div class="sem-bq"><h4>Parámetros de semaforización</h4>${escala(b.sem)}
- <h5>Puntos que puede obtener cada indicador</h5>
- <div><table class="tabla pts-sem"><thead><tr><th>Indicador</th>${th('verde','Verde')}${th('amarillo','Amarillo')}${morado?th('morado','Morado'):''}${th('rojo','Rojo')}</tr></thead><tbody>${filas}</tbody></table></div>
- <p class="pts-nota">Amarillo: valor del indicador × porcentaje de cumplimiento (de ${a1}% a menos de ${a2}%).${morado?' Morado: pendiente de definir el cálculo del prorrateo descendente.':''}</p></div>`;
+ grupos.forEach(g=>{ g.nombre = g.nombres.length>1 ? g.nombres.slice(0,-1).join(', ')+' y '+g.nombres.at(-1) : (g.nombres[0]||''); });
+ if(grupos.length===1 && b.n!==1) grupos[0].nombre = '';
+ return `<div class="sem-bq"><h4>Parámetros de semaforización</h4>${escala(b.sem, etiquetasSem(b.sem, grupos))}<p class="pts-nota">Amarillo: valor del indicador × porcentaje de cumplimiento.</p></div>`;
 }
 
 function spark(m,u){
@@ -720,7 +709,7 @@ function verFicha(k,id){
   <div class="prog"><dt>Meta anual programada</dt><dd>${v.basal!=null?fmt(v.basal)+`<small>${U.toLowerCase()} · 100%</small>`:`<span style="font-size:16px">${esc(c.metaTexto)}</span><small>Meta: 100%</small>`}</dd></div>
  </dl>
  <p class="formula"><small>Método de cálculo</small>${esc(c.formula)}</p>
- <div class="sec" style="margin:0 0 34px"><h3>Parámetros de semaforización</h3>${escala(b.sem)}</div>
+ <div class="sec" style="margin:0 0 34px"><h3>Parámetros de semaforización</h3>${escala(b.sem, etiquetasSem(b.sem,[{p:ptsDe(d,c),nombre:''}]))}<p class="pts-nota">Amarillo: valor del indicador × porcentaje de cumplimiento.</p></div>
  <div class="rejilla">
   <div>
    <dl class="datos">
