@@ -13,7 +13,7 @@ Entradas (no se suben al repositorio):
 
 Uso:  python3 scripts/cifrar.py
 """
-import base64, hashlib, json, os, re, unicodedata
+import base64, hashlib, json, os, re, sys, unicodedata
 from pathlib import Path
 
 import openpyxl
@@ -74,5 +74,12 @@ html = (RAIZ / "index.html").read_text(encoding="utf-8")
 html, n = re.subn(r'(<script id="acceso" type="application/json">).*?(</script>)',
                   lambda m: m.group(1) + carga + m.group(2), html, count=1, flags=re.S)
 assert n == 1, "No se encontró el bloque de acceso en index.html"
+# --libre: quita el inicio de sesión publicando los datos sin cifrar; sin la opción, el bloque queda vacío.
+LIBRE = "--libre" in sys.argv
+libre = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") if LIBRE else ""
+html, n = re.subn(r'(<script id="libre" type="application/json">).*?(</script>)',
+                  lambda m: m.group(1) + libre + m.group(2), html, count=1, flags=re.S)
+assert n == 1, "No se encontró el bloque libre en index.html"
 (RAIZ / "index.html").write_text(html, encoding="utf-8")
 print(f"index.html actualizado: {len(bloque_datos)} OOAD cifrados y {len(cuentas)} cuentas de acceso.")
+print("Acceso libre: sin inicio de sesión, se ven todos los OOAD." if LIBRE else "Inicio de sesión activo.")
