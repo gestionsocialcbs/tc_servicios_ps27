@@ -583,7 +583,7 @@ function escala(tipo,et){
  const s = SEMAFOROS[tipo], w = v => (v-s.min)/(s.max-s.min)*100;
  return `<div class="escala" aria-hidden="true"><div class="seg">${s.seg.map(([a,b,c])=>`<i style="width:${w(b)-w(a)}%;background:var(--s-${c})"></i>`).join('')}</div>
  <div class="marcas">${s.marcas.map((m,j)=>`<span class="${j%2?'abajo':''}" style="left:${w(m)}%">${m}%</span>`).join('')}</div></div>
- <div class="sem">${s.filas.map(([c,r,p])=>`<div><i style="background:var(--s-${c})"></i><b>${NSEM[c]} · ${r}</b><span>${p}</span>${et&&et[c]?`<p class="etq">${et[c].map(x=>`<em>${x}</em>`).join('')}</p>`:''}</div>`).join('')}</div>`;
+ <div class="sem">${s.filas.map(([c,r,p])=>`<div><i style="background:var(--s-${c})"></i><b>${NSEM[c]} · ${r}</b>${c==='amarillo'?'':`<span>${p}</span>`}${et&&et[c]?`<p class="etq">${et[c].map(x=>`<em>${x}</em>`).join('')}</p>`:''}</div>`).join('')}</div>`;
 }
 
 function etiquetasSem(sem, grupos){
