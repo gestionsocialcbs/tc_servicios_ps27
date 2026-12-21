@@ -144,6 +144,27 @@ main{padding:34px 0 60px}
 .bloque h3 small{font-weight:600;color:var(--guinda-t);font-size:15px;margin-right:10px}
 .bloque .pts{font-weight:600;color:var(--oro-t)}
 .sem-bq{background:var(--suave);border-radius:10px;padding:16px 18px 6px;margin:16px 0 8px}
+.sem-bq h5{font-size:14px;font-weight:600;margin:18px 0 6px}
+.pts-sem{background:var(--bg);border-radius:8px;font-size:14px}
+.pts-sem th{white-space:nowrap}
+.pts-sem th .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.pts-sem td{white-space:nowrap}
+.pts-sem td:first-child{white-space:normal;min-width:150px}
+.pts-sem td small{display:block;color:var(--tenue);font-size:12.5px}
+.pts-sem td.pend{color:var(--tenue);font-style:italic}
+.pts-sem td .sw{display:none}
+@media(max-width:600px){
+ .pts-sem,.pts-sem tbody,.pts-sem tr,.pts-sem td{display:block}
+ .pts-sem thead{display:none}
+ .pts-sem tr{padding:10px 12px;border-bottom:1px solid var(--linea)}
+ .pts-sem td{border:0;padding:3px 0;display:flex;align-items:center}
+ .pts-sem td:first-child{display:block;padding-bottom:6px}
+ .pts-sem tr td{border-bottom:0!important}
+ .pts-sem td.pend::before{font-style:normal}
+ .pts-sem td[data-l]::before{content:attr(data-l);width:84px;flex:none;color:var(--tenue);font-size:13px}
+ .pts-sem td .sw{display:inline-block;width:10px;height:10px;margin-right:8px;order:-1}
+}
+.pts-nota{font-size:13px;color:var(--tenue);margin:8px 0 10px}
 .sem-bq h4{font-size:15px;font-weight:600;margin:0 0 12px}
 .bloque .nota{color:var(--tenue);font-size:15px;margin:10px 0 0;max-width:80ch}
 .area{font-size:14px;font-weight:600;color:var(--tenue);margin:18px 0 0}
@@ -573,8 +594,23 @@ function escala(tipo){
  <div class="sem">${s.filas.map(([c,r,p])=>`<div><i style="background:var(--s-${c})"></i><b>${NSEM[c]} · ${r}</b><span>${p}</span></div>`).join('')}</div>`;
 }
 
-function semBloque(b){
- return `<div class="sem-bq"><h4>Parámetros de semaforización</h4>${escala(b.sem)}</div>`;
+function semBloque(b,d){
+ const s = SEMAFOROS[b.sem], [a1,a2] = s.seg.find(x=>x[2]==='amarillo'), morado = s.seg.some(x=>x[2]==='morado');
+ const dos = v => v.toFixed(2);
+ const grupos = [];
+ indicadoresDe(d).filter(c=>c.bloque===b.n).forEach(c=>{
+  const p = ptsDe(d,c);
+  const nombre = b.n===1 ? (c.unidad==='asistencias'?'Asistencias':'Inscripciones') : (c.nombre.match(/\(([^)]+)\)\s*$/)?.[1] || b.nombre);
+  const g = grupos.find(x=>x.nombre===nombre && x.p===p);
+  if(g) g.ids.push(c.id); else grupos.push({nombre, p, ids:[c.id]});
+ });
+ const th = (c,t) => `<th><span class="sw" style="background:var(--s-${c})"></span>${t}</th>`;
+ const filas = grupos.map(g=>`<tr><td><b>${esc(g.nombre)}</b><small>${g.ids.length>1?'Indicadores ':'Indicador '}${g.ids.join(', ')}</small></td>
+  <td data-l="Verde"><i class="sw" style="background:var(--s-verde)"></i>${pts(g.p)}</td><td data-l="Amarillo"><i class="sw" style="background:var(--s-amarillo)"></i>${dos(g.p*a1/100)} a ${dos(g.p*a2/100)}</td>${morado?'<td data-l="Morado" class="pend"><i class="sw" style="background:var(--s-morado)"></i>Pendiente</td>':''}<td data-l="Rojo"><i class="sw" style="background:var(--s-rojo)"></i>0</td></tr>`).join('');
+ return `<div class="sem-bq"><h4>Parámetros de semaforización</h4>${escala(b.sem)}
+ <h5>Puntos que puede obtener cada indicador</h5>
+ <div><table class="tabla pts-sem"><thead><tr><th>Indicador</th>${th('verde','Verde')}${th('amarillo','Amarillo')}${morado?th('morado','Morado'):''}${th('rojo','Rojo')}</tr></thead><tbody>${filas}</tbody></table></div>
+ <p class="pts-nota">Amarillo: valor del indicador × porcentaje de cumplimiento (de ${a1}% a menos de ${a2}%).${morado?' Morado: pendiente de definir el cálculo del prorrateo descendente.':''}</p></div>`;
 }
 
 function spark(m,u){
@@ -605,13 +641,13 @@ function verOOAD(k){
   if(b.n===1){
    const porArea = AREAS.map(a=>[a,items.filter(c=>c.area===a)]).filter(([,l])=>l.length);
    return `<section class="bloque" id="bloque-1"><header><h3><small>Bloque 1</small>${esc(b.nombre)}</h3><span class="pts">${b.pts} puntos</span></header>
-   <p class="nota">${esc(nota)}</p>${semBloque(b)}
+   <p class="nota">${esc(nota)}</p>${semBloque(b,d)}
    <div class="areas">${porArea.map(([a,l])=>`<div><h4>${esc(a)}</h4><div class="par">${l.map(c=>{const v=d.indicadores[c.id];return `<a class="mini" href="#${k}-${c.id.replace('.','-')}" aria-label="${c.id} ${esc(c.nombre)}">
     <div class="t"><span><b>${c.id}</b> · ${c.unidad==='asistencias'?'Asistencias':'Inscripciones'}</span><span>${pts(ptsDe(d,c))} puntos</span></div>
     <div class="v">${fmt(v.basal)}</div><div class="u">${c.unidad==='asistencias'?'Asistencias':'Inscripciones'} programadas en el año</div>${spark(v.metas,c.unidad==='asistencias'?'asistencias':'inscripciones')}</a>`}).join('')}</div></div>`).join('')}</div></section>`;
   }
   return `<section class="bloque" id="bloque-${b.n}"><header><h3><small>Bloque ${b.n}</small>${esc(b.nombre)}</h3><span class="pts">${b.pts} puntos</span></header>
-  <p class="nota">${esc(nota)}</p>${semBloque(b)}
+  <p class="nota">${esc(nota)}</p>${semBloque(b,d)}
   ${items.map(c=>{
    const v = d.indicadores[c.id];
    const sub = c.area && c.area!==area ? (area=c.area, `<p class="area">${esc(c.area)}</p>`) : '';
