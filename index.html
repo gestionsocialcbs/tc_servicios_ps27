@@ -147,6 +147,13 @@ main{padding:34px 0 60px}
 @media(max-width:600px){
          }
 .pts-nota{font-size:13px;color:var(--tenue);margin:10px 0 10px}
+.pts-ej{font-size:13px;color:var(--tenue);border-top:1px solid var(--linea);padding:10px 0 12px;margin-top:2px}
+.pts-ej p{margin:0 0 8px}
+.pts-ej b{color:var(--ink);font-weight:600}
+.pts-ej-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:4px 24px}
+.pts-ej-g .pts-ej-t{margin:0 0 4px;color:var(--ink)}
+.pts-ej .nw{white-space:nowrap}
+.pts-ej ul{margin:0;padding-left:18px;display:grid;gap:3px}
 .sem-bq h4{font-size:15px;font-weight:600;margin:0 0 12px}
 .bloque .nota{color:var(--tenue);font-size:15px;margin:10px 0 0;max-width:80ch}
 .area{font-size:14px;font-weight:600;color:var(--tenue);margin:18px 0 0}
@@ -586,8 +593,17 @@ function etiquetasSem(sem, grupos){
   verde: grupos.map(g=>`${n(g)}<b>${pts(g.p)}</b> puntos`),
   amarillo: grupos.map(g=>`${n(g)}<b>${(g.p*a1/100).toFixed(2)} a ${(g.p*a2/100).toFixed(2)}</b> puntos`)
  };
- if(s.seg.some(x=>x[2]==='morado')) et.morado = ['Puntos pendientes de definir'];
+ if(s.seg.some(x=>x[2]==='morado')) et.morado = grupos.map(g=>`${n(g)}<b>0.00 a ${(g.p*0.85).toFixed(2)}</b> puntos`);
  return et;
+}
+function notaPuntos(sem, grupos){
+ const amar = '<p class="pts-nota">Amarillo: valor del indicador × porcentaje de cumplimiento.</p>';
+ if(!SEMAFOROS[sem].seg.some(x=>x[2]==='morado')) return amar;
+ const r2 = x => String(Math.round(x*100)/100);
+ const ej = g => `<div><p class="pts-ej-t">Ejemplos con un total de ${pts(g.p)} puntos${g.nombre?` (${esc(g.nombre)})`:''}:</p><ul>
+  ${[116,166].map(v=>`<li><b>${v}%</b> se obtiene el equivalente a ${200-v}% de cumplimiento (200-${v}), <b>${r2(g.p*(200-v)/100)} puntos</b> <span class="nw">(${pts(g.p)} × ${((200-v)/100).toFixed(2)})</span></li>`).join('')}
+  <li><b>200%</b> no obtiene puntaje (200-200); a partir de aquí no se obtiene puntaje.</li></ul></div>`;
+ return amar + `<div class="pts-ej"><p><b>Morado:</b> los puntos obtenidos equivalen a la parte proporcional del sobrecumplimiento en forma reversible.</p><div class="pts-ej-g">${grupos.map(ej).join('')}</div></div>`;
 }
 function semBloque(b,d){
  const grupos = [];
@@ -599,7 +615,7 @@ function semBloque(b,d){
  });
  grupos.forEach(g=>{ g.nombre = g.nombres.length>1 ? g.nombres.slice(0,-1).join(', ')+' y '+g.nombres.at(-1) : (g.nombres[0]||''); });
  if(grupos.length===1 && b.n!==1) grupos[0].nombre = '';
- return `<div class="sem-bq"><h4>Parámetros de semaforización</h4>${escala(b.sem, etiquetasSem(b.sem, grupos))}<p class="pts-nota">Amarillo: valor del indicador × porcentaje de cumplimiento.</p></div>`;
+ return `<div class="sem-bq"><h4>Parámetros de semaforización</h4>${escala(b.sem, etiquetasSem(b.sem, grupos))}${notaPuntos(b.sem, grupos)}</div>`;
 }
 
 function spark(m,u){
@@ -709,7 +725,7 @@ function verFicha(k,id){
   <div class="prog"><dt>Meta anual programada</dt><dd>${v.basal!=null?fmt(v.basal)+`<small>${U.toLowerCase()} · 100%</small>`:`<span style="font-size:16px">${esc(c.metaTexto)}</span><small>Meta: 100%</small>`}</dd></div>
  </dl>
  <p class="formula"><small>Método de cálculo</small>${esc(c.formula)}</p>
- <div class="sec" style="margin:0 0 34px"><h3>Parámetros de semaforización</h3>${escala(b.sem, etiquetasSem(b.sem,[{p:ptsDe(d,c),nombre:''}]))}<p class="pts-nota">Amarillo: valor del indicador × porcentaje de cumplimiento.</p></div>
+ <div class="sec" style="margin:0 0 34px"><h3>Parámetros de semaforización</h3>${escala(b.sem, etiquetasSem(b.sem,[{p:ptsDe(d,c),nombre:''}]))}${notaPuntos(b.sem,[{p:ptsDe(d,c),nombre:''}])}</div>
  <div class="rejilla">
   <div>
    <dl class="datos">
