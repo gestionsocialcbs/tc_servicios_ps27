@@ -789,9 +789,8 @@ vista.addEventListener('submit',async e=>{
   const s = await abrirSesion(u,c);
   try{ sessionStorage.setItem('ind27-sesion', JSON.stringify(s)); }catch(x){}
   aplicarSesion(s);
-  const h = location.hash.slice(1);
-  const destino = s.nacional ? (h||'fichas') : (h && !h.startsWith(s.ooad) && h!=='metodologia' && !h.startsWith('m-') ? s.ooad : (h||s.ooad));
-  if(location.hash.slice(1)===destino) ruta(); else location.hash = destino;
+  if(location.hash.slice(1)==='metodologia') ruta(); else location.hash = 'metodologia';
+  window.scrollTo(0,0);
  }catch(x){
   err.textContent='Usuario o contraseña incorrectos. Verifique sus datos e intente de nuevo.'; err.hidden=false;
   b.disabled=false; b.textContent='Entrar'; $('contrasena').select();
