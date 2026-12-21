@@ -918,7 +918,7 @@ let opciones = [], activo = -1;
 function pintar(){
  const q = clave(inp.value);
  opciones = OOADS.filter(o=>!q||clave(o).includes(q));
- ul.innerHTML = opciones.map((o,i)=>`<li role="option" id="op-${i}" data-k="${clave(o)}" aria-selected="${i===activo}"><span>${esc(o)}</span><small>${DATOS[clave(o)]?'Publicado':'Pendiente'}</small></li>`).join('') || '<li aria-disabled="true">Sin coincidencias</li>';
+ ul.innerHTML = opciones.map((o,i)=>`<li role="option" id="op-${i}" data-k="${clave(o)}" aria-selected="${i===activo}"><span>${esc(o)}</span>${DATOS[clave(o)]?'':'<small>Pendiente</small>'}</li>`).join('') || '<li aria-disabled="true">Sin coincidencias</li>';
  ul.hidden = false; inp.setAttribute('aria-expanded','true');
  inp.setAttribute('aria-activedescendant', activo>=0?'op-'+activo:'');
 }
