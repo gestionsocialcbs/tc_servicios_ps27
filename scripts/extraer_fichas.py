@@ -33,7 +33,7 @@ def extraer(pdf):
     for i, m in enumerate(inicios):
         fin = inicios[i + 1].start() if i + 1 < len(inicios) else len(texto)
         bloque = texto[m.start():fin]
-        ind = {"puntos": None, "basal": None, "metas": None}
+        ind = {"puntos": None, "basal": None, "metas": None, "rangos": None}
         pt = re.search(r"Valor:\s*([\d.]+)\s*puntos", bloque)
         if pt:
             ind["puntos"] = float(pt.group(1))
@@ -45,6 +45,9 @@ def extraer(pdf):
                 valores = re.split(r"\s{3,}", sem.group(2).strip())
                 if "Verde" in colores and len(valores) == len(colores):
                     ind["puntos"] = float(re.match(r"[\d.]+", valores[colores.index("Verde")]).group())
+                    # Puntos de cada color tal como los publica la ficha, p. ej. {"amarillo": "3 a 3.999"}
+                    ind["rangos"] = {c.lower(): re.sub(r"\s*puntos?$", "", v).strip()
+                                     for c, v in zip(colores, valores)}
         basal = re.search(r"Periodo:\s*\n\s*(?:\d\)\s+)?([\d,]+)\s+2027", bloque)
         if basal:
             ind["basal"] = numero(basal.group(1))
