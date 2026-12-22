@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Indicadores de desempeño 2027</title>
-<meta name="claude:search" content="Repositorio de consulta de los indicadores de desempeño 2027 de Prestaciones Sociales, anexo de un boletín. Abre con la metodología de cálculo y sigue con las fichas por OOAD: puntaje por bloque, metas anuales y mensuales, fórmulas y semaforización, con descarga del formato oficial en PDF. Diseño institucional sobrio en verde, guinda y oro.">
+<meta name="claude:search" content="Repositorio de consulta de los indicadores de desempeño 2027 de Prestaciones Sociales, anexo de un boletín. Abre con las fichas por OOAD y sigue con los criterios de evaluación: puntaje por bloque, metas anuales y mensuales, fórmulas y semaforización, con descarga del formato oficial en PDF. Diseño institucional sobrio en verde, guinda y oro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -367,7 +367,7 @@ footer{border-top:1px solid var(--linea);padding:24px 0 40px;color:var(--tenue);
 <div class="menu"><div class="wrap">
  <nav aria-label="Secciones">
   <a id="nav-fichas" href="#fichas">Fichas<span class="lg"> por OOAD</span></a>
-  <a id="nav-met" href="#metodologia">Metodología<span class="lg"> de cálculo</span></a>
+  <a id="nav-met" href="#metodologia">Criterios<span class="lg"> de evaluación</span></a>
  </nav>
  <a id="volver" class="volver" href="#fichas" hidden></a>
 </div></div>
@@ -375,8 +375,8 @@ footer{border-top:1px solid var(--linea);padding:24px 0 40px;color:var(--tenue);
 <footer><div class="wrap">Fuente: Fichas de Indicador 2027 de la División de Apoyo Técnico y Mejora de Procesos. Seguimiento mensual en el <a href="https://bienestarsocial.mx/infografia" target="_blank" rel="noopener noreferrer">Tablero de Control de la Coordinación de Bienestar Social</a>.</div></footer>
 
 <template id="tpl-met">
-<div class="cab"><div><h2>Metodología de cálculo</h2></div></div>
-<nav class="indice scroll" aria-label="Secciones de la metodología"><a href="#m-semaforo">Parámetros de semaforización</a><a href="#m-tablero">Estructura del Tablero</a><a href="#m-b1">Bloque 1</a><a href="#m-b2">Bloque 2</a><a href="#m-b3">Bloque 3</a><a href="#m-b4">Bloque 4</a><a href="#m-b5">Bloque 5</a><a href="#m-contacto">Contacto</a></nav>
+<div class="cab"><div><h2>Criterios de evaluación</h2></div></div>
+<nav class="indice scroll" aria-label="Secciones de los criterios de evaluación"><a href="#m-semaforo">Parámetros de semaforización</a><a href="#m-tablero">Estructura del Tablero</a><a href="#m-b1">Bloque 1</a><a href="#m-b2">Bloque 2</a><a href="#m-b3">Bloque 3</a><a href="#m-b4">Bloque 4</a><a href="#m-b5">Bloque 5</a><a href="#m-contacto">Contacto</a></nav>
 <article class="bol">
 <section id="m-semaforo">
 <h3>a) Parámetros de semaforización</h3>
@@ -682,7 +682,7 @@ function verOOAD(k){
   ${BLOQUES.map(b=>`<button type="button" data-filtro="${b.n}" aria-pressed="${filtroBloque===b.n}">Bloque ${b.n}</button>`).join('')}
  </div>
  <div id="bloques">${bloques}</div>
- <div class="salida"><a class="btn pri" href="#fichas">← Volver a Fichas por OOAD</a><a class="btn" href="#metodologia">Metodología de cálculo</a></div>`;
+ <div class="salida"><a class="btn pri" href="#fichas">← Volver a Fichas por OOAD</a><a class="btn" href="#metodologia">Criterios de evaluación</a></div>`;
 }
 
 function verPendiente(k){
@@ -695,7 +695,7 @@ function verPendiente(k){
  }
  vista.innerHTML = `<div class="cab"><div><h2>OOAD ${esc(nombre)}</h2><p>Ejercicio 2027</p></div><span class="chip pend">Pendiente de carga</span></div>
  <div class="aviso">Las fichas de indicador de este OOAD aún no se han incorporado al repositorio. Mientras tanto, la metodología, las fórmulas y los parámetros de semaforización aplican por igual a todos los OOAD.</div>
- <p style="margin-top:20px"><a href="#metodologia">Consultar la metodología</a> · <a href="#fichas">Ver las fichas por OOAD</a></p>`;
+ <p style="margin-top:20px"><a href="#metodologia">Consultar los criterios de evaluación</a> · <a href="#fichas">Ver las fichas por OOAD</a></p>`;
 }
 
 /* Vista: ficha */
@@ -748,7 +748,7 @@ function verFicha(k,id){
   </div>
  </div>
  <div class="pasos">${ant?`<a href="#${k}-${ant.id.replace('.','-')}"><small>Anterior</small>${ant.id} ${esc(ant.corto||ant.nombre)}</a>`:''}${sig?`<a href="#${k}-${sig.id.replace('.','-')}"><small>Siguiente</small>${sig.id} ${esc(sig.corto||sig.nombre)}</a>`:''}</div>
- <div class="salida"><a class="btn pri" href="#${k}">← Volver a los indicadores de OOAD ${esc(d.ooad)}</a><a class="btn" href="#fichas">Fichas por OOAD</a><a class="btn" href="#metodologia">Metodología de cálculo</a></div>`;
+ <div class="salida"><a class="btn pri" href="#${k}">← Volver a los indicadores de OOAD ${esc(d.ooad)}</a><a class="btn" href="#fichas">Fichas por OOAD</a><a class="btn" href="#metodologia">Criterios de evaluación</a></div>`;
 }
 
 /* Vista: directorio */
