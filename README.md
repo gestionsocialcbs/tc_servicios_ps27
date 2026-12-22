@@ -16,7 +16,7 @@ Con el inicio de sesión activo, los datos de cada OOAD se publican **cifrados**
 
 | Ruta | Descripción |
 |---|---|
-| `index.html` | Página de consulta: inicio de sesión, Metodología de cálculo y Fichas. No requiere compilación. |
+| `index.html` | Página de consulta: Fichas por OOAD y Criterios de evaluación (inicio de sesión opcional). No requiere compilación. |
 | `img/` | Logotipos institucionales. |
 | `scripts/extraer_fichas.py` | Lee los PDF de fichas y genera `datos/<ooad>.json`. |
 | `scripts/cifrar.py` | Cifra los datos de cada OOAD con las contraseñas y los inserta en `index.html`. |
