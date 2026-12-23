@@ -538,7 +538,7 @@ CATALOGO.push({id:'6.1',bloque:3,pts:15,unidad:'inscripciones',
  descripcion:'En cada OOAD se solicita instalar Centros de Extensión de Conocimientos (CEC) en algunas de las empresas registradas con distintivo ELSSA, con una programación de talleres definida en el SIPSI correspondiente a las claves 601 a 699. En caso de incorporar grupos no programados, se deberá solicitar la modificación de la línea basal correspondiente.',
  verificacion:['Reportes de inscripciones en los CEC en empresas con distintivo ELSSA del Sistema de Información de Prestaciones Sociales Institucionales correspondientes al periodo 2027.'],
  comentario:'El valor de la meta programada para 2027 corresponde a las inscripciones programadas de talleres en los CEC con distintivo ELSSA.',
- metaTexto:'Inscripciones programadas en los CEC 2027'});
+ metaTexto:'Inscripciones programadas en los CEC instalados en las empresas con distintivo ELSSA 2027'});
 CATALOGO.push({id:'7.1',bloque:4,pts:10,unidad:'pesos',
  nombre:'Índice de comprobación del gasto de operación en los servicios de Prestaciones Sociales',
  formula:'(Recurso ejercido y comprobado a través del Módulo de Transparencia del Gasto [MTG] en el periodo / Recurso asignado en materia de Bienestar Social en el periodo) × 100',
@@ -672,7 +672,7 @@ function verOOAD(k){
   <div><b>${total}</b><span>Puntos en ${BLOQUES.length} bloques</span></div>
   <div><b>${fmt(sum('inscripciones',1))}</b><span>Inscripciones programadas en cursos</span></div>
   <div><b>${fmt(sum('asistencias',1))}</b><span>Asistencias programadas en cursos</span></div>
-  <div><b>${fmt(sum('inscripciones',3))}</b><span>Inscripciones programadas en los CEC</span></div>
+  <div><b>${fmt(sum('inscripciones',3))}</b><span>Inscripciones programadas en los CEC instalados en las empresas con distintivo ELSSA</span></div>
  </div>
  <div class="compo"><h3>Composición del puntaje</h3>
   <div class="barra">${BLOQUES.map((b,i)=>`<button type="button" data-bloque="${b.n}" style="width:${b.pts/total*100}%;background:${COL[i]}" aria-label="Bloque ${b.n}, ${esc(b.nombre)}, ${b.pts} puntos">${b.pts}</button>`).join('')}</div>
